@@ -19,6 +19,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.SwitchCompat
 import androidx.core.content.ContextCompat
 import com.antigravity.eyemouse.service.EyeAccessibilityService
 import com.antigravity.eyemouse.service.EyeTrackingForegroundService
@@ -26,6 +27,7 @@ import com.antigravity.eyemouse.tracking.BlinkClickMode
 import com.antigravity.eyemouse.tracking.EyeControlBus
 import com.antigravity.eyemouse.tracking.EyeControlSettings
 import com.antigravity.eyemouse.tracking.EyeFrameState
+import com.antigravity.eyemouse.tracking.TrackingPreset
 import com.antigravity.eyemouse.ui.CalibrationActivity
 import com.antigravity.eyemouse.ui.SelfiePupilPreviewView
 
@@ -35,8 +37,10 @@ class MainActivity : AppCompatActivity(), EyeControlBus.Listener {
 
     private lateinit var previewView: SelfiePupilPreviewView
     private lateinit var tvFaceStatus: TextView
+    private lateinit var tvDiagnostics: TextView
     private lateinit var pbLeftBlink: ProgressBar
     private lateinit var pbRightBlink: ProgressBar
+    private lateinit var pbNetSpike: ProgressBar
 
     private lateinit var tvCameraPermStatus: TextView
     private lateinit var btnGrantCamera: Button
@@ -47,19 +51,38 @@ class MainActivity : AppCompatActivity(), EyeControlBus.Listener {
     private lateinit var btnToggleTracking: Button
     private lateinit var btnCalibrate: Button
     private lateinit var btnRecenter: Button
-    private lateinit var btnPracticeTarget: Button
+
+    // Presets
+    private lateinit var btnPresetPro: Button
+    private lateinit var btnPresetSocial: Button
+    private lateinit var btnPresetPupil: Button
+    private lateinit var btnPresetGaming: Button
+
+    // 2x2 Smart-Snap Test Lab Buttons
+    private lateinit var btnLab1: Button
+    private lateinit var btnLab2: Button
+    private lateinit var btnLab3: Button
+    private lateinit var btnLab4: Button
+    private lateinit var tvLabScore: TextView
+    private var labHits = 0
+
+    // Pro Feature Switches
+    private lateinit var swSmartSnap: SwitchCompat
+    private lateinit var swPrecisionZoom: SwitchCompat
+    private lateinit var swAutoEdgeScroll: SwitchCompat
+    private lateinit var swAutoDrift: SwitchCompat
 
     private lateinit var rgClickMode: RadioGroup
     private lateinit var sbSpeedX: SeekBar
     private lateinit var tvSpeedXVal: TextView
     private lateinit var sbSpeedY: SeekBar
     private lateinit var tvSpeedYVal: TextView
+    private lateinit var sbSmoothing: SeekBar
+    private lateinit var tvSmoothingVal: TextView
     private lateinit var sbHeadAssist: SeekBar
     private lateinit var tvHeadAssistVal: TextView
     private lateinit var sbBlinkDuration: SeekBar
     private lateinit var tvBlinkDurationVal: TextView
-
-    private var practiceClicksCount = 0
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -77,6 +100,7 @@ class MainActivity : AppCompatActivity(), EyeControlBus.Listener {
 
         bindViews()
         setupControls()
+        syncUiFromSettings()
     }
 
     override fun onResume() {
@@ -84,6 +108,7 @@ class MainActivity : AppCompatActivity(), EyeControlBus.Listener {
         EyeControlBus.shouldStreamPreviewBitmap = true
         EyeControlBus.register(this)
         refreshPermissionBadges()
+        syncUiFromSettings()
         updateTrackingButtonState(EyeControlBus.isCameraTrackingRunning)
     }
 
@@ -96,8 +121,10 @@ class MainActivity : AppCompatActivity(), EyeControlBus.Listener {
     private fun bindViews() {
         previewView = findViewById(R.id.selfiePreviewView)
         tvFaceStatus = findViewById(R.id.tvFaceStatus)
+        tvDiagnostics = findViewById(R.id.tvDiagnostics)
         pbLeftBlink = findViewById(R.id.pbLeftBlink)
         pbRightBlink = findViewById(R.id.pbRightBlink)
+        pbNetSpike = findViewById(R.id.pbNetSpike)
 
         tvCameraPermStatus = findViewById(R.id.tvCameraPermStatus)
         btnGrantCamera = findViewById(R.id.btnGrantCamera)
@@ -108,13 +135,30 @@ class MainActivity : AppCompatActivity(), EyeControlBus.Listener {
         btnToggleTracking = findViewById(R.id.btnToggleTracking)
         btnCalibrate = findViewById(R.id.btnCalibrate)
         btnRecenter = findViewById(R.id.btnRecenter)
-        btnPracticeTarget = findViewById(R.id.btnPracticeTarget)
+
+        btnPresetPro = findViewById(R.id.btnPresetPro)
+        btnPresetSocial = findViewById(R.id.btnPresetSocial)
+        btnPresetPupil = findViewById(R.id.btnPresetPupil)
+        btnPresetGaming = findViewById(R.id.btnPresetGaming)
+
+        btnLab1 = findViewById(R.id.btnLab1)
+        btnLab2 = findViewById(R.id.btnLab2)
+        btnLab3 = findViewById(R.id.btnLab3)
+        btnLab4 = findViewById(R.id.btnLab4)
+        tvLabScore = findViewById(R.id.tvLabScore)
+
+        swSmartSnap = findViewById(R.id.swSmartSnap)
+        swPrecisionZoom = findViewById(R.id.swPrecisionZoom)
+        swAutoEdgeScroll = findViewById(R.id.swAutoEdgeScroll)
+        swAutoDrift = findViewById(R.id.swAutoDrift)
 
         rgClickMode = findViewById(R.id.rgClickMode)
         sbSpeedX = findViewById(R.id.sbSpeedX)
         tvSpeedXVal = findViewById(R.id.tvSpeedXVal)
         sbSpeedY = findViewById(R.id.sbSpeedY)
         tvSpeedYVal = findViewById(R.id.tvSpeedYVal)
+        sbSmoothing = findViewById(R.id.sbSmoothing)
+        tvSmoothingVal = findViewById(R.id.tvSmoothingVal)
         sbHeadAssist = findViewById(R.id.sbHeadAssist)
         tvHeadAssistVal = findViewById(R.id.tvHeadAssistVal)
         sbBlinkDuration = findViewById(R.id.sbBlinkDuration)
@@ -122,17 +166,11 @@ class MainActivity : AppCompatActivity(), EyeControlBus.Listener {
     }
 
     private fun setupControls() {
-        btnGrantCamera.setOnClickListener {
-            requestRequiredPermissions()
-        }
+        btnGrantCamera.setOnClickListener { requestRequiredPermissions() }
 
         btnOpenAccessibility.setOnClickListener {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-            Toast.makeText(
-                this,
-                "ابحث عن «ماوس العين» وقم بتفعيله",
-                Toast.LENGTH_LONG
-            ).show()
+            Toast.makeText(this, "فعّل «ماوس العين Pro» من القائمة", Toast.LENGTH_LONG).show()
         }
 
         btnUnlockRestricted.setOnClickListener {
@@ -143,7 +181,7 @@ class MainActivity : AppCompatActivity(), EyeControlBus.Listener {
             startActivity(intent)
             Toast.makeText(
                 this,
-                "اضغط (⋮) أعلى الشاشة ثم اختر «السماح بالإعدادات المقيدة»",
+                "اضغط (⋮) أعلى اليسار/اليمين واختر «السماح بالإعدادات المقيدة»",
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -160,7 +198,7 @@ class MainActivity : AppCompatActivity(), EyeControlBus.Listener {
                 if (!isAccessibilityServiceEnabled()) {
                     Toast.makeText(
                         this,
-                        "تم فتح الكاميرا للتجربة — فعّل «إمكانية الوصول» بالأسفل ليظهر المؤشر فوق كل التطبيقات",
+                        "الكاميرا تعمل — فعّل خدمة «إمكانية الوصول» بالأسفل ليظهر المؤشر والمغناطيس الذكي",
                         Toast.LENGTH_LONG
                     ).show()
                 }
@@ -178,73 +216,126 @@ class MainActivity : AppCompatActivity(), EyeControlBus.Listener {
 
         btnRecenter.setOnClickListener {
             EyeControlBus.requestRecenter()
-            Toast.makeText(this, "تم توسيط المؤشر على اتجاه نظرك الحالي", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "✅ تم توسيط المؤشر على اتجاه نظرك الحالي", Toast.LENGTH_SHORT).show()
         }
 
-        btnPracticeTarget.setOnClickListener {
-            practiceClicksCount++
-            btnPracticeTarget.text = "نجحت الضغطة بالرمش! (عدد الضغطات: $practiceClicksCount)"
+        // Presets
+        btnPresetPro.setOnClickListener {
+            settings.applyPreset(TrackingPreset.PRO_SMART_ASSIST)
+            syncUiFromSettings()
+            Toast.makeText(this, "تم تفعيل وضع: الدقة الفائقة + المغناطيس الذكي", Toast.LENGTH_SHORT).show()
+        }
+        btnPresetSocial.setOnClickListener {
+            settings.applyPreset(TrackingPreset.SOCIAL_REELS_BROWSE)
+            syncUiFromSettings()
+            Toast.makeText(this, "تم تفعيل وضع: التصفح وتيك توك مع تمرير الحواف", Toast.LENGTH_SHORT).show()
+        }
+        btnPresetPupil.setOnClickListener {
+            settings.applyPreset(TrackingPreset.PURE_PUPIL_LASER)
+            syncUiFromSettings()
+            Toast.makeText(this, "تم تفعيل وضع: تتبع البؤبؤ الخالص", Toast.LENGTH_SHORT).show()
+        }
+        btnPresetGaming.setOnClickListener {
+            settings.applyPreset(TrackingPreset.FREE_GAMING_CANVAS)
+            syncUiFromSettings()
+            Toast.makeText(this, "تم تفعيل وضع: المؤشر الحر السريع للألعاب", Toast.LENGTH_SHORT).show()
         }
 
-        // Click Mode RadioGroup
-        when (settings.clickMode) {
-            BlinkClickMode.BOTH_EYES_BLINK -> rgClickMode.check(R.id.rbBothBlink)
-            BlinkClickMode.SINGLE_EYE_WINK -> rgClickMode.check(R.id.rbSingleWink)
-            BlinkClickMode.DWELL_GAZE -> rgClickMode.check(R.id.rbDwellGaze)
+        // 2x2 Smart-Snap Test Playground
+        fun registerLabHit(name: String) {
+            labHits++
+            tvLabScore.text = "✅ إصابة ناجحة على ($name)! إجمالي الضغطات بالعين: $labHits"
         }
+        btnLab1.setOnClickListener { registerLabHit("هدف 1 🟢") }
+        btnLab2.setOnClickListener { registerLabHit("هدف 2 🔵") }
+        btnLab3.setOnClickListener { registerLabHit("هدف 3 🟣") }
+        btnLab4.setOnClickListener { registerLabHit("هدف 4 🟠") }
+
+        // Switches
+        swSmartSnap.setOnCheckedChangeListener { _, checked -> settings.smartSnapEnabled = checked }
+        swPrecisionZoom.setOnCheckedChangeListener { _, checked -> settings.precisionZoomEnabled = checked }
+        swAutoEdgeScroll.setOnCheckedChangeListener { _, checked -> settings.autoEdgeScrollEnabled = checked }
+        swAutoDrift.setOnCheckedChangeListener { _, checked -> settings.autoDriftCorrection = checked }
+
         rgClickMode.setOnCheckedChangeListener { _, checkedId ->
             settings.clickMode = when (checkedId) {
                 R.id.rbSingleWink -> BlinkClickMode.SINGLE_EYE_WINK
                 R.id.rbDwellGaze -> BlinkClickMode.DWELL_GAZE
+                R.id.rbFacialGesture -> BlinkClickMode.FACIAL_GESTURE
                 else -> BlinkClickMode.BOTH_EYES_BLINK
             }
         }
 
-        // Horizontal Speed: 1.0x .. 4.0x (progress 0..30)
-        sbSpeedX.max = 30
-        sbSpeedX.progress = ((settings.sensitivityX - 1.0f) * 10f).toInt().coerceIn(0, 30)
-        tvSpeedXVal.text = String.format("%.1fx", settings.sensitivityX)
+        sbSpeedX.max = 37 // 0.8x .. 4.5x
         sbSpeedX.setOnSeekBarChangeListener(simpleSeek { p ->
-            val v = 1.0f + p / 10f
+            val v = 0.8f + p / 10f
             settings.sensitivityX = v
             tvSpeedXVal.text = String.format("%.1fx", v)
         })
 
-        // Vertical Speed: 1.0x .. 4.5x (progress 0..35)
-        sbSpeedY.max = 35
-        sbSpeedY.progress = ((settings.sensitivityY - 1.0f) * 10f).toInt().coerceIn(0, 35)
-        tvSpeedYVal.text = String.format("%.1fx", settings.sensitivityY)
+        sbSpeedY.max = 42 // 0.8x .. 5.0x
         sbSpeedY.setOnSeekBarChangeListener(simpleSeek { p ->
-            val v = 1.0f + p / 10f
+            val v = 0.8f + p / 10f
             settings.sensitivityY = v
             tvSpeedYVal.text = String.format("%.1fx", v)
         })
 
-        // Head Assist Ratio: 0% (pure pupil) .. 60% (pupil + head)
-        sbHeadAssist.max = 60
-        sbHeadAssist.progress = (settings.headAssistRatio * 100f).toInt().coerceIn(0, 60)
-        updateHeadAssistLabel(sbHeadAssist.progress)
+        sbSmoothing.max = 100
+        sbSmoothing.setOnSeekBarChangeListener(simpleSeek { p ->
+            settings.smoothingStrength = p / 100f
+            tvSmoothingVal.text = "$p%"
+        })
+
+        sbHeadAssist.max = 65
         sbHeadAssist.setOnSeekBarChangeListener(simpleSeek { p ->
             settings.headAssistRatio = p / 100f
             updateHeadAssistLabel(p)
         })
 
-        // Blink Duration: 100ms .. 380ms (progress 0..28 -> 100 + p*10)
-        sbBlinkDuration.max = 28
-        sbBlinkDuration.progress = ((settings.blinkMinDurationMs - 100L) / 10L).toInt().coerceIn(0, 28)
-        tvBlinkDurationVal.text = "${settings.blinkMinDurationMs} ms"
+        sbBlinkDuration.max = 29 // 90ms .. 380ms
         sbBlinkDuration.setOnSeekBarChangeListener(simpleSeek { p ->
-            val ms = 100L + p * 10L
+            val ms = 90L + p * 10L
             settings.blinkMinDurationMs = ms
             tvBlinkDurationVal.text = "$ms ms"
         })
     }
 
+    private fun syncUiFromSettings() {
+        swSmartSnap.isChecked = settings.smartSnapEnabled
+        swPrecisionZoom.isChecked = settings.precisionZoomEnabled
+        swAutoEdgeScroll.isChecked = settings.autoEdgeScrollEnabled
+        swAutoDrift.isChecked = settings.autoDriftCorrection
+
+        when (settings.clickMode) {
+            BlinkClickMode.BOTH_EYES_BLINK -> rgClickMode.check(R.id.rbBothBlink)
+            BlinkClickMode.SINGLE_EYE_WINK -> rgClickMode.check(R.id.rbSingleWink)
+            BlinkClickMode.DWELL_GAZE -> rgClickMode.check(R.id.rbDwellGaze)
+            BlinkClickMode.FACIAL_GESTURE -> rgClickMode.check(R.id.rbFacialGesture)
+        }
+
+        sbSpeedX.progress = ((settings.sensitivityX - 0.8f) * 10f).toInt().coerceIn(0, 37)
+        tvSpeedXVal.text = String.format("%.1fx", settings.sensitivityX)
+
+        sbSpeedY.progress = ((settings.sensitivityY - 0.8f) * 10f).toInt().coerceIn(0, 42)
+        tvSpeedYVal.text = String.format("%.1fx", settings.sensitivityY)
+
+        val sm = (settings.smoothingStrength * 100f).toInt().coerceIn(0, 100)
+        sbSmoothing.progress = sm
+        tvSmoothingVal.text = "$sm%"
+
+        val ha = (settings.headAssistRatio * 100f).toInt().coerceIn(0, 65)
+        sbHeadAssist.progress = ha
+        updateHeadAssistLabel(ha)
+
+        sbBlinkDuration.progress = ((settings.blinkMinDurationMs - 90L) / 10L).toInt().coerceIn(0, 29)
+        tvBlinkDurationVal.text = "${settings.blinkMinDurationMs} ms"
+    }
+
     private fun updateHeadAssistLabel(percent: Int) {
-        tvHeadAssistVal.text = if (percent == 0) {
-            "البؤبؤ فقط 100%"
+        tvHeadAssistVal.text = if (percent <= 5) {
+            "بؤبؤ خالص"
         } else {
-            "البؤبؤ + $percent% رأس"
+            "بؤبؤ + $percent% رأس 3D"
         }
     }
 
@@ -282,27 +373,29 @@ class MainActivity : AppCompatActivity(), EyeControlBus.Listener {
 
     private fun refreshPermissionBadges() {
         val camOk = hasCameraPermission()
-        tvCameraPermStatus.text = if (camOk) "✅ الكاميرا الأمامية: مفعّلة" else "⚠️ الكاميرا الأمامية: تحتاج موافقة"
+        tvCameraPermStatus.text = if (camOk) "✅ الكاميرا الأمامية: جاهزة" else "⚠️ الكاميرا الأمامية: تحتاج موافقة"
         btnGrantCamera.isEnabled = !camOk
 
         val accOk = isAccessibilityServiceEnabled()
         tvAccessibilityStatus.text = if (accOk) {
-            "✅ خدمة المؤشر والضغط (Accessibility): مفعّلة"
+            "✅ خدمة المؤشر والمغناطيس الذكي: مفعّلة"
         } else {
-            "⚠️ خدمة المؤشر والضغط: غير مفعّلة بعد"
+            "⚠️ خدمة المؤشر والمغناطيس الذكي: غير مفعّلة بعد"
         }
     }
 
     private fun updateTrackingButtonState(running: Boolean) {
         if (running) {
-            btnToggleTracking.text = "إيقاف ماوس العين"
+            btnToggleTracking.text = "إيقاف ماوس العين Pro"
             btnToggleTracking.setBackgroundColor(ContextCompat.getColor(this, R.color.danger_red))
         } else {
-            btnToggleTracking.text = "تشغيل ماوس العين الآن"
+            btnToggleTracking.text = "تشغيل ماوس العين Pro الآن"
             btnToggleTracking.setBackgroundColor(ContextCompat.getColor(this, R.color.accent_emerald))
             tvFaceStatus.text = "الحالة: متوقف"
+            tvDiagnostics.text = "FPS: -- | زاوية الرأس 3D: --"
             pbLeftBlink.progress = 0
             pbRightBlink.progress = 0
+            pbNetSpike.progress = 0
         }
     }
 
@@ -314,11 +407,24 @@ class MainActivity : AppCompatActivity(), EyeControlBus.Listener {
     override fun onEyeFrame(state: EyeFrameState) {
         pbLeftBlink.progress = (state.leftBlinkScore * 100).toInt().coerceIn(0, 100)
         pbRightBlink.progress = (state.rightBlinkScore * 100).toInt().coerceIn(0, 100)
+        pbNetSpike.progress = (state.netBlinkSpike * 160).toInt().coerceIn(0, 100)
 
         tvFaceStatus.text = when {
-            !state.faceDetected -> "الحالة: لا يوجد وجه أمام الكاميرا"
-            EyeControlBus.isPaused -> "الحالة: متوقف مؤقتاً"
-            else -> "الحالة: يتتبع البؤبؤ بنجاح (${(state.normX * 100).toInt()}%, ${(state.normY * 100).toInt()}%)"
+            !state.faceDetected -> "الحالة: وجّه وجهك نحو الكاميرا الأمامية"
+            EyeControlBus.isPaused -> "الحالة: وضع القراءة ⏸ (أغمض عينيك 1.5 ثانية للاستئناف)"
+            else -> "الحالة: تتبع ثلاثي الأبعاد نشط (${(state.normX * 100).toInt()}%, ${(state.normY * 100).toInt()}%)"
+        }
+
+        if (state.faceDetected) {
+            val calTag = if (EyeControlBus.calibrationSolver.isFitted) "معايَر 9-نقاط ✓" else "تلقائي"
+            tvDiagnostics.text = String.format(
+                "%.0f FPS • 3D Yaw %.0f° Pitch %.0f° Roll %.0f° • %s",
+                state.fps,
+                state.headYawDeg,
+                state.headPitchDeg,
+                state.headRollDeg,
+                calTag
+            )
         }
     }
 

@@ -7,23 +7,31 @@ import java.util.concurrent.CopyOnWriteArraySet
 
 enum class ClickAction {
     SINGLE_TAP,
+    DOUBLE_TAP,
     LONG_PRESS
 }
 
 data class EyeFrameState(
     val faceDetected: Boolean,
-    /** Normalized screen target [0f..1f] */
+    /** Normalized smoothed screen target [0f..1f] */
     val normX: Float,
     val normY: Float,
-    /** Raw uncalibrated gaze vector for live calibration sampling */
-    val rawGazeX: Float,
-    val rawGazeY: Float,
+    /** Full multi-sensor gaze features for 9-point polynomial calibration & diagnostics */
+    val features: GazeFeatures?,
     /** Eye closure scores [0f..1f] */
     val leftBlinkScore: Float,
     val rightBlinkScore: Float,
-    /** Progress [0f..1f] toward triggering a click (blink hold or dwell) */
+    /** Dynamic transient blink spike above baseline [0f..1f] */
+    val netBlinkSpike: Float,
+    /** Progress [0f..1f] toward triggering a click (blink hold / dwell / wake) */
     val clickProgress: Float,
-    /** Optional pupil preview coordinates in [0f..1f] of upright mirrored selfie frame */
+    /** Real-time analyzer FPS */
+    val fps: Float = 0f,
+    /** Head yaw/pitch/roll in degrees for live Pro HUD */
+    val headYawDeg: Float = 0f,
+    val headPitchDeg: Float = 0f,
+    val headRollDeg: Float = 0f,
+    /** Pupil preview coordinates in [0f..1f] of upright mirrored selfie frame */
     val pupil1X: Float = 0f,
     val pupil1Y: Float = 0f,
     val pupil2X: Float = 0f,
@@ -32,7 +40,7 @@ data class EyeFrameState(
 
 /**
  * In-process reactive event bus connecting the Camera Foreground Service,
- * the Accessibility Overlay/Gesture Service, and the MainActivity UI/Calibration screen.
+ * the Accessibility Smart-Snap Overlay/Gesture Service, and the MainActivity Pro UI / 9-Point Calibration.
  */
 object EyeControlBus {
     interface Listener {
@@ -44,6 +52,9 @@ object EyeControlBus {
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val listeners = CopyOnWriteArraySet<Listener>()
+
+    /** Shared live CalibrationSolver instance used by GazeAnalyzer and CalibrationActivity */
+    val calibrationSolver = CalibrationSolver()
 
     @Volatile
     var isCameraTrackingRunning: Boolean = false
@@ -61,6 +72,9 @@ object EyeControlBus {
 
     @Volatile
     var recenterRequested: Boolean = false
+
+    @Volatile
+    var reloadCalibrationRequested: Boolean = false
 
     @Volatile
     var stopRequested: Boolean = false
@@ -95,8 +109,26 @@ object EyeControlBus {
         recenterRequested = true
     }
 
+    fun requestReloadCalibration() {
+        reloadCalibrationRequested = true
+    }
+
     fun requestStopTracking() {
         stopRequested = true
+    }
+
+    fun notifyConfirmedTargetAdaptation(
+        predictedNormX: Float,
+        predictedNormY: Float,
+        actualTargetNormX: Float,
+        actualTargetNormY: Float
+    ) {
+        calibrationSolver.adaptOnConfirmedTarget(
+            predictedNormX,
+            predictedNormY,
+            actualTargetNormX,
+            actualTargetNormY
+        )
     }
 
     private fun notifyStatus() {

@@ -10,30 +10,49 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="15dp">
 
-        <!-- Title Header -->
-        <TextView
+        <!-- Pro Header -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="ماوس العين الذكي (EyeMouse)"
-            android:textColor="@color/text_primary"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="ماوس العين Pro v2.0"
+                android:textColor="@color/text_primary"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_card"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:text="نسخة احترافية مجانية 100%"
+                android:textColor="@color/accent_emerald"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="تحكّم بهاتفك بالكامل عبر حركة البؤبؤ وارمش للضغط في أي تطبيق"
+            android:text="تتبع ثلاثي الأبعاد للبؤبؤ • مغناطيس ذكي للأزرار • معايرة تساعية • 120Hz"
             android:textColor="@color/text_secondary"
-            android:textSize="13sp" />
+            android:textSize="12.5sp" />
 
-        <!-- Live Selfie + Pupil Reticle Preview Card -->
+        <!-- Live Selfie + 3D Telemetry Card -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="12dp"
             android:background="@drawable/bg_card"
             android:orientation="vertical"
             android:padding="12dp">
@@ -41,7 +60,7 @@
             <com.antigravity.eyemouse.ui.SelfiePupilPreviewView
                 android:id="@+id/selfiePreviewView"
                 android:layout_width="match_parent"
-                android:layout_height="210dp" />
+                android:layout_height="195dp" />
 
             <TextView
                 android:id="@+id/tvFaceStatus"
@@ -53,73 +72,101 @@
                 android:textSize="13sp"
                 android:textStyle="bold" />
 
-            <!-- Live Blink Meters -->
+            <TextView
+                android:id="@+id/tvDiagnostics"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="FPS: -- | زاوية الرأس 3D: --"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp" />
+
+            <!-- Blink & Dynamic Spike Meters -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:orientation="horizontal"
-                android:weightSum="2">
+                android:weightSum="3">
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
+                    android:layout_marginEnd="4dp"
                     android:layout_weight="1"
                     android:orientation="vertical">
-
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="رمشة العين اليمنى"
+                        android:text="العين اليمنى"
                         android:textColor="@color/text_secondary"
-                        android:textSize="11sp" />
-
+                        android:textSize="10.5sp" />
                     <ProgressBar
                         android:id="@+id/pbRightBlink"
                         style="?android:attr/progressBarStyleHorizontal"
                         android:layout_width="match_parent"
-                        android:layout_height="8dp"
-                        android:layout_marginTop="4dp"
+                        android:layout_height="7dp"
+                        android:layout_marginTop="3dp"
                         android:max="100"
                         android:progress="0"
-                        android:progressTint="@color/accent_emerald" />
+                        android:progressTint="@color/accent_cyan" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
+                    android:layout_marginHorizontal="4dp"
                     android:layout_weight="1"
                     android:orientation="vertical">
-
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="رمشة العين اليسرى"
+                        android:text="العين اليسرى"
                         android:textColor="@color/text_secondary"
-                        android:textSize="11sp" />
-
+                        android:textSize="10.5sp" />
                     <ProgressBar
                         android:id="@+id/pbLeftBlink"
                         style="?android:attr/progressBarStyleHorizontal"
                         android:layout_width="match_parent"
-                        android:layout_height="8dp"
-                        android:layout_marginTop="4dp"
+                        android:layout_height="7dp"
+                        android:layout_marginTop="3dp"
+                        android:max="100"
+                        android:progress="0"
+                        android:progressTint="@color/accent_cyan" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="نبضة الرمش الصافية"
+                        android:textColor="@color/accent_emerald"
+                        android:textSize="10.5sp" />
+                    <ProgressBar
+                        android:id="@+id/pbNetSpike"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="7dp"
+                        android:layout_marginTop="3dp"
                         android:max="100"
                         android:progress="0"
                         android:progressTint="@color/accent_emerald" />
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Primary Start / Stop + Calibration Row -->
+            <!-- Start/Stop + 9-Point Calibration -->
             <Button
                 android:id="@+id/btnToggleTracking"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:layout_marginTop="12dp"
                 android:backgroundTint="@color/accent_emerald"
-                android:text="تشغيل ماوس العين الآن"
+                android:text="تشغيل ماوس العين Pro الآن"
                 android:textColor="#020617"
                 android:textSize="15sp"
                 android:textStyle="bold" />
@@ -134,43 +181,198 @@
                 <Button
                     android:id="@+id/btnCalibrate"
                     android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="#1E3A8A"
+                    android:text="🎯 معايرة احترافية (9 نقاط)"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btnRecenter"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/surface_button"
+                    android:text="توسيط فوري للمؤشر"
+                    android:textColor="@color/accent_cyan"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Smart Presets Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="13dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="أوضاع الذكاء الجاهزة (بضغطة واحدة)"
+                android:textColor="@color/text_primary"
+                android:textSize="14.5sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal"
+                android:weightSum="2">
+
+                <Button
+                    android:id="@+id/btnPresetPro"
+                    android:layout_width="0dp"
                     android:layout_height="46dp"
                     android:layout_marginEnd="4dp"
                     android:layout_weight="1"
                     android:backgroundTint="@color/surface_button"
-                    android:text="معايرة البؤبؤ (5 نقاط)"
-                    android:textColor="@color/text_primary"
-                    android:textSize="12sp" />
+                    android:text="⚡ دقة فائقة + مغناطيس"
+                    android:textColor="@color/accent_emerald"
+                    android:textSize="11.5sp" />
 
                 <Button
-                    android:id="@+id/btnRecenter"
+                    android:id="@+id/btnPresetSocial"
                     android:layout_width="0dp"
                     android:layout_height="46dp"
                     android:layout_marginStart="4dp"
                     android:layout_weight="1"
                     android:backgroundTint="@color/surface_button"
-                    android:text="توسيط المؤشر فوراً"
+                    android:text="📱 تيك توك وتصفح"
                     android:textColor="@color/accent_cyan"
-                    android:textSize="12sp" />
+                    android:textSize="11.5sp" />
             </LinearLayout>
 
-            <!-- Practice Blink Target Button -->
-            <Button
-                android:id="@+id/btnPracticeTarget"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
-                android:layout_marginTop="8dp"
-                android:backgroundTint="#1E3A8A"
-                android:text="هدف تدريبي: وجّه المؤشر هنا وارمش للضغط!"
-                android:textColor="@color/text_primary"
-                android:textSize="13sp" />
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="horizontal"
+                android:weightSum="2">
+
+                <Button
+                    android:id="@+id/btnPresetPupil"
+                    android:layout_width="0dp"
+                    android:layout_height="46dp"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/surface_button"
+                    android:text="👁️ بؤبؤ خالص (ليزر)"
+                    android:textColor="@color/text_primary"
+                    android:textSize="11.5sp" />
+
+                <Button
+                    android:id="@+id/btnPresetGaming"
+                    android:layout_width="0dp"
+                    android:layout_height="46dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/surface_button"
+                    android:text="🎮 وضع حر للألعاب"
+                    android:textColor="@color/accent_amber"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
         </LinearLayout>
 
-        <!-- Step-by-Step Permissions Card -->
+        <!-- 2x2 Interactive Smart-Snap Test Lab -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="13dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="معمل اختبار المغناطيس الذكي والرمش"
+                android:textColor="@color/text_primary"
+                android:textSize="14.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvLabScore"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="انظر لأي هدف بالأسفل لتلاحظ الإطار الأخضر الممغنط ثم ارمش للضغط!"
+                android:textColor="@color/accent_cyan"
+                android:textSize="12sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal"
+                android:weightSum="2">
+
+                <Button
+                    android:id="@+id/btnLab1"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_marginEnd="5dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="#065F46"
+                    android:text="هدف 1 🟢"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/btnLab2"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_marginStart="5dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="#1E40AF"
+                    android:text="هدف 2 🔵"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="horizontal"
+                android:weightSum="2">
+
+                <Button
+                    android:id="@+id/btnLab3"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_marginEnd="5dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="#5B21B6"
+                    android:text="هدف 3 🟣"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/btnLab4"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_marginStart="5dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="#9A3412"
+                    android:text="هدف 4 🟠"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Smart Assistive Engines Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
             android:background="@drawable/bg_card"
             android:orientation="vertical"
             android:padding="14dp">
@@ -178,7 +380,61 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="إعداد الصلاحيات المطلوبة (مرة واحدة فقط)"
+                android:text="تقنيات الذكاء المساعدة"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/swSmartSnap"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="🧲 المغناطيس الذكي للأزرار (يلتقط الأيقونات والأزرار تلقائياً)"
+                android:textColor="@color/text_primary"
+                android:textSize="12.5sp" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/swPrecisionZoom"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="🎯 التصويب الدقيق على مرحلتين (×2.8 للروابط الصغيرة والكيبورد)"
+                android:textColor="@color/text_primary"
+                android:textSize="12.5sp" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/swAutoEdgeScroll"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="⇅ تمرير تلقائي عند النظر لأعلى أو أسفل حافة الشاشة"
+                android:textColor="@color/text_primary"
+                android:textSize="12.5sp" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/swAutoDrift"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="🧠 تصحيح ذاتي مستمر للانحراف مع تغيّر مسكة الهاتف"
+                android:textColor="@color/text_primary"
+                android:textSize="12.5sp" />
+        </LinearLayout>
+
+        <!-- Permissions Setup Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="إعداد الصلاحيات (مرة واحدة)"
                 android:textColor="@color/text_primary"
                 android:textSize="15sp"
                 android:textStyle="bold" />
@@ -187,7 +443,7 @@
                 android:id="@+id/tvCameraPermStatus"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="8dp"
                 android:text="⚠️ الكاميرا الأمامية: تحتاج موافقة"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp" />
@@ -196,7 +452,7 @@
                 android:id="@+id/btnGrantCamera"
                 android:layout_width="match_parent"
                 android:layout_height="44dp"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="5dp"
                 android:backgroundTint="@color/surface_button"
                 android:text="1. منح صلاحية الكاميرا الأمامية"
                 android:textColor="@color/text_primary"
@@ -206,16 +462,16 @@
                 android:id="@+id/tvAccessibilityStatus"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="⚠️ خدمة المؤشر والضغط: غير مفعّلة بعد"
+                android:layout_marginTop="10dp"
+                android:text="⚠️ خدمة المؤشر والمغناطيس الذكي: غير مفعّلة بعد"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="ملاحظة لأندرويد 14: إذا ظهر خيار (ماوس العين) باهتاً أو «إعداد مقيّد»، اضغط الزر الأول لفك الإعداد المقيد من (⋮) أعلى معلومات التطبيق، ثم فعّله من إمكانية الوصول."
+                android:layout_marginTop="3dp"
+                android:text="لأندرويد 14: إذا ظهرت الخدمة «إعداد مقيّد»، افتح معلومات التطبيق واضغط (⋮) بالأعلى ثم «السماح بالإعدادات المقيدة»."
                 android:textColor="@color/text_secondary"
                 android:textSize="11.5sp" />
 
@@ -225,7 +481,7 @@
                 android:layout_height="44dp"
                 android:layout_marginTop="6dp"
                 android:backgroundTint="@color/surface_button"
-                android:text="أندرويد 14: فتح معلومات التطبيق (السماح بالإعداد المقيد)"
+                android:text="أندرويد 14: فتح معلومات التطبيق (فك الإعداد المقيد)"
                 android:textColor="@color/accent_amber"
                 android:textSize="12sp" />
 
@@ -235,18 +491,18 @@
                 android:layout_height="46dp"
                 android:layout_marginTop="6dp"
                 android:backgroundTint="@color/accent_cyan"
-                android:text="2. فتح «إمكانية الوصول» وتفعيل ماوس العين"
+                android:text="2. فتح «إمكانية الوصول» وتفعيل ماوس العين Pro"
                 android:textColor="#020617"
                 android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Customization & Sensitivity Card -->
+        <!-- Click Mode & Fine Sliders Card -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:layout_marginBottom="20dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="24dp"
             android:background="@drawable/bg_card"
             android:orientation="vertical"
             android:padding="14dp">
@@ -254,7 +510,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="ضبط طريقة الضغط وحساسية البؤبؤ"
+                android:text="طريقة النقر والضبط الدقيق"
                 android:textColor="@color/text_primary"
                 android:textSize="15sp"
                 android:textStyle="bold" />
@@ -271,7 +527,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:buttonTint="@color/accent_cyan"
-                    android:text="رمشة بالعينين = ضغطة (وإغلاق لمدة ثانية = ضغطة مطولة)"
+                    android:text="رمشة ذكية بالعينين = نقرة (وإغلاق 0.85ث = ضغطة مطولة)"
                     android:textColor="@color/text_primary"
                     android:textSize="12.5sp" />
 
@@ -280,7 +536,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:buttonTint="@color/accent_cyan"
-                    android:text="غمزة بعين واحدة = ضغطة (يمنع الضغط عند الرمش الطبيعي)"
+                    android:text="غمزة بعين واحدة (اليسرى = نقرة، اليمنى = نقرة مزدوجة)"
                     android:textColor="@color/text_primary"
                     android:textSize="12.5sp" />
 
@@ -289,7 +545,16 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:buttonTint="@color/accent_cyan"
-                    android:text="تثبيت النظر التلقائي (يضغط عند التركيز على زر لمدة 1.2 ثانية)"
+                    android:text="تثبيت النظر التلقائي (ينقر تلقائياً عند التركيز 1.15ث)"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12.5sp" />
+
+                <RadioButton
+                    android:id="@+id/rbFacialGesture"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:buttonTint="@color/accent_cyan"
+                    android:text="إيماءة الوجه: فتح الفم أو رفع الحاجبين = نقرة (بأسلوب Gameface)"
                     android:textColor="@color/text_primary"
                     android:textSize="12.5sp" />
             </RadioGroup>
@@ -304,7 +569,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="سرعة المؤشر الأفقية (يمين / يسار)"
+                    android:text="السرعة الأفقية (يمين / يسار)"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
                 <TextView
@@ -332,14 +597,14 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="سرعة المؤشر العمودية (أعلى / أسفل)"
+                    android:text="السرعة العمودية (أعلى / أسفل)"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
                 <TextView
                     android:id="@+id/tvSpeedYVal"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="2.5x"
+                    android:text="2.6x"
                     android:textColor="@color/accent_cyan"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -350,7 +615,7 @@
                 android:progressTint="@color/accent_cyan"
                 android:thumbTint="@color/accent_cyan" />
 
-            <!-- Pure Pupil vs Head Assist -->
+            <!-- Smoothing / Anti-Tremor -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -360,14 +625,42 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="نمط التتبع (البؤبؤ الخالص أو مع ميلان الرأس)"
+                    android:text="تثبيت وتنعيم المؤشر (مانع الاهتزاز)"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+                <TextView
+                    android:id="@+id/tvSmoothingVal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="55%"
+                    android:textColor="@color/accent_emerald"
+                    android:textSize="12sp" />
+            </LinearLayout>
+            <SeekBar
+                android:id="@+id/sbSmoothing"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:progressTint="@color/accent_emerald"
+                android:thumbTint="@color/accent_emerald" />
+
+            <!-- 3D Head Fusion -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="دمج حركة البؤبؤ مع زاوية الرأس ثلاثية الأبعاد"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
                 <TextView
                     android:id="@+id/tvHeadAssistVal"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="البؤبؤ + 25% رأس"
+                    android:text="بؤبؤ + 28% رأس 3D"
                     android:textColor="@color/accent_cyan"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -388,14 +681,14 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="زمن الرمشة للضغط (أقل = أسرع، أعلى = يمنع الخطأ)"
+                    android:text="زمن الرمشة المطلوبة للنقر"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
                 <TextView
                     android:id="@+id/tvBlinkDurationVal"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="170 ms"
+                    android:text="155 ms"
                     android:textColor="@color/accent_cyan"
                     android:textSize="12sp" />
             </LinearLayout>
