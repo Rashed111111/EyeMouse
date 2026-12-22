@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ماوس العين</string>
+    <string name="accessibility_service_description">يعرض مؤشر ماوس يتحرك مع اتجاه بؤبؤ العين عبر الكاميرا الأمامية، وينفّذ الضغط أو التمرير على الشاشة عندما ترمش بعينك. لا يقوم التطبيق بقراءة نصوص الشاشة أو إرسال أي بيانات خارج جهازك.</string>
+</resources>
