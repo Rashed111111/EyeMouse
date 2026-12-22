@@ -18,5 +18,6 @@
 6. **وضع التصويب الدقيق على مرحلتين (`×2.8 Fine-Aim Loupe`) + عرض مؤشر ناعم بتردد `120Hz` + لوحة أوامر شاملة:**
    - نقرة مفردة، نقرة مزدوجة (`Double Tap`)، ضغطة مطولة، تمرير رباعي الاتجاهات، تمرير تلقائي عند النظر لحواف الشاشة، الرئيسية، الرجوع، التطبيقات الأخيرة، والإشعارات.
 
-## التحميل المباشر
-حمّل ملف `EyeMouse-Pro-v2.0.0-arm64.apk` مباشرة من صفحة **[Releases](../../releases/latest)**.
+## التحميل المباشر لملف التثبيت (APK)
+- **[⬇️ اضغط هنا لتحميل EyeMouse-Pro-v2.0.0-arm64.apk مباشرة (25 MB)](https://github.com/Rashed111111/EyeMouse/raw/main/release/EyeMouse-Pro-v2.0.0-arm64.apk)**
+- أو عبر صفحة **[الإصدار v2.0.0 (Releases)](https://github.com/Rashed111111/EyeMouse/releases/tag/v2.0.0)**.
